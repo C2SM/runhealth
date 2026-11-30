@@ -4,6 +4,8 @@
 !/.gitignore
 !/.pre-commit-config.yaml
 !/.python-version
+!/.markdownlint.yaml
+!/CHANGELOG.md
 !/LICENSE
 !/README.md
 !/docs/
