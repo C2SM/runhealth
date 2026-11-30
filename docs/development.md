@@ -29,6 +29,15 @@ docstring shows how to regenerate the figure.
 | `report.py` | HTML, Markdown and PDF rendering |
 | `cli.py` | discovery, cache, parallelism, the watch loop |
 
+The [tests workflow](https://github.com/C2SM/runhealth/blob/main/.github/workflows/tests.yml)
+runs the suite on every pull request and before each release, on Python 3.11
+to 3.13, with and without the `output` extra. To reproduce the run without
+the extra locally:
+
+```bash
+uv run --exact --no-default-groups --with pytest pytest -rs
+```
+
 Formatting is [black](https://black.readthedocs.io/) via `pre-commit`:
 
 ```bash
