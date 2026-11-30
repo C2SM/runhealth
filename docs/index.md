@@ -133,5 +133,6 @@ profiles
 logging
 troubleshooting
 cli
+stability
 development
 ```

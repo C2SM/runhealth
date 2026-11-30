@@ -1,6 +1,7 @@
 # Cray MPICH on a Slingshot fabric. Independent of the model, so it is its
 # own overlay: enable MPICH_OFI_CXI_COUNTER_REPORT and FI_LOG_LEVEL=warn in
 # the job script and these rules give a picture of the network.
+schema_version: 1
 name: cray-mpich
 description: "Cray MPICH / Slingshot: CXI counters, libfabric warnings"
 priority: 20

@@ -22,6 +22,7 @@ from typing import Any, Iterable
 import yaml
 
 BUNDLED = Path(__file__).parent / "profiles"
+SCHEMA_VERSION = 1  # the newest profile format this version of runhealth reads
 DETECT_BYTES = 8 << 20  # how much of a log to sniff for profile detection
 _LITERAL_OK = re.compile(r"[A-Za-z0-9 _:,./#=-]")
 
@@ -78,6 +79,152 @@ def literal_hint(pattern: str) -> str:
         best = buf
     best = best.strip()
     return best if len(best) >= 4 else ""
+
+
+class ProfileError(ValueError):
+    """A profile file that cannot be read or does not follow the schema."""
+
+
+# The schema below mirrors docs/profile-reference.md. A kind is a type or tuple
+# of types, a set of allowed values, REGEX, [kind] for a list, a dict of fixed
+# keys, Each(kind) for a mapping with free keys, or RuleOf(keys).
+REGEX = "regex"
+NUM = (int, float)
+_TYPE_NAMES = {str: "a string", bool: "true or false", int: "an integer", float: "a number"}
+_TYPE_NAMES.update({list: "a list", dict: "a mapping"})
+
+
+@dataclass(frozen=True)
+class Each:
+    kind: Any
+
+
+@dataclass(frozen=True)
+class RuleOf:
+    keys: dict
+
+
+_RULE = {"re": REGEX, "contains": str, "ignorecase": bool, "preamble": bool}
+_VARIABLE = {"label": str, "unit": str, "names": [(str, list)]}
+_VARIABLE.update({f"{lvl}_{side}": NUM for lvl in ("warn", "fail") for side in ("below", "above")})
+_COMPONENT = {"label": str, "optional": bool, "files": (str, list), "variables": Each(_VARIABLE)}
+_SETTINGS = {
+    **dict.fromkeys(
+        ("progress_label", "throughput_label", "progress_series", "model_time_field")
+        + ("timer_table", "timer_root", "output_dir_field", "build_block")
+        + ("counter_table", "ratio_table"),
+        str,
+    ),
+    **dict.fromkeys(
+        ("io_timers", "coupling_timers", "coupling_wait_timers", "coupling_setup_timers")
+        + ("build_ignore", "counter_watch", "congestion_groups", "congestion_keys"),
+        [str],
+    ),
+    "timer_columns": Each(str),
+    "counter_columns": Each(str),
+    "timer_group_ranks": REGEX,
+}
+SCHEMA = {
+    "schema_version": int,
+    "name": str,
+    "description": str,
+    "priority": int,
+    "always": bool,
+    "detect": [RuleOf(_RULE)],
+    "attempt_boundary": [RuleOf(_RULE)],
+    "outcome": [RuleOf({**_RULE, "level": {"ok", "fail", "info"}})],
+    "settings": _SETTINGS,
+    "thresholds": Each(NUM),
+    "output": {**_COMPONENT, "components": Each(_COMPONENT)},
+    "fields": Each(
+        RuleOf({**_RULE, "group": int, "cast": {"int", "float"}, "keep": {"first", "last"}})
+    ),
+    "keyvalues": Each(RuleOf({**_RULE, "block": bool})),
+    "series": Each(
+        RuleOf(
+            {
+                **_RULE,
+                "fields": [str],
+                "cast": Each({"int", "float"}),
+                "role": {"progress", "io", "stability"},
+                "peak": str,
+                "label": str,
+                "unit": str,
+                "figure": str,
+                "bin": {"last"},
+            }
+        )
+    ),
+    "markers": Each(RuleOf({**_RULE, "label": str, "all": bool})),
+    "groups": Each(RuleOf({**_RULE, "key": int, "node": int, "label": str, "claim": bool})),
+    "tables": Each(
+        RuleOf(
+            {
+                **{k: v for k, v in _RULE.items() if k != "re"},
+                "start": REGEX,
+                "kind": {"ruled", "trailing-numbers"},
+                "nesting": REGEX,
+                "durations": [str],
+                "numbers": [str],
+                "max_lines": int,
+                "include_start": bool,
+            }
+        )
+    ),
+}
+
+
+def _check(value: Any, kind: Any, where: str) -> None:
+    """Raise :class:`ProfileError` unless ``value`` is of ``kind``."""
+    if isinstance(kind, RuleOf):
+        if isinstance(value, str):
+            return _check(value, REGEX, where)
+        _check(value, kind.keys, where)
+        need = "start" if "start" in kind.keys else "re"
+        if not value.get(need):
+            raise ProfileError(f"{where}: missing key {need!r}")
+    elif kind == REGEX:
+        _check(value, str, where)
+        try:
+            re.compile(value)
+        except re.error as exc:
+            raise ProfileError(f"{where}: invalid regular expression: {exc}") from None
+    elif isinstance(kind, set):
+        if value not in kind:
+            allowed = ", ".join(sorted(kind))
+            raise ProfileError(f"{where}: {value!r} is not one of {allowed}")
+    elif isinstance(kind, list):
+        _check(value, list, where)
+        for i, item in enumerate(value):
+            _check(item, kind[0], f"{where}[{i}]")
+    elif isinstance(kind, (dict, Each)):
+        _check(value, dict, where)
+        for key, item in value.items():
+            if isinstance(kind, dict) and key not in kind:
+                raise ProfileError(f"{where}.{key}: unknown key; expected one of {', '.join(kind)}")
+            _check(item, kind[key] if isinstance(kind, dict) else kind.kind, f"{where}.{key}")
+    else:
+        types = kind if isinstance(kind, tuple) else (kind,)
+        if not isinstance(value, types) or (isinstance(value, bool) and bool not in types):
+            want = " or ".join(_TYPE_NAMES[t] for t in types if t in _TYPE_NAMES)
+            raise ProfileError(f"{where}: expected {want}, got {value!r}")
+
+
+def validate(data: Any, source: str) -> None:
+    """Check a parsed profile against :data:`SCHEMA`; errors name ``source``."""
+    if not isinstance(data, dict):
+        raise ProfileError(f"{source}: a profile must be a mapping of keys")
+    for key, value in data.items():
+        if key not in SCHEMA:
+            raise ProfileError(f"{source}: {key}: unknown key; expected one of {', '.join(SCHEMA)}")
+        if value is not None:  # an empty section is allowed
+            _check(value, SCHEMA[key], f"{source}: {key}")
+    version = data.get("schema_version", 1)
+    if not 1 <= version <= SCHEMA_VERSION:
+        raise ProfileError(
+            f"{source}: schema_version {version} is not supported; this runhealth reads "
+            f"profiles up to version {SCHEMA_VERSION}, so upgrade runhealth to use it"
+        )
 
 
 @dataclass
@@ -161,7 +308,11 @@ def load_dir(path: Path) -> dict[str, Profile]:
     if not path.is_dir():
         return out
     for f in sorted(path.glob("*.yaml")) + sorted(path.glob("*.yml")):
-        data = yaml.safe_load(f.read_text()) or {}
+        try:
+            data = yaml.safe_load(f.read_text()) or {}
+        except (OSError, yaml.YAMLError) as exc:
+            raise ProfileError(f"{f}: cannot be read: {exc}") from None
+        validate(data, str(f))
         p = Profile.from_dict(data, f.stem)
         out[p.name] = p
     return out

@@ -1,5 +1,6 @@
 # ICON (icon-model.org). Written against what any ICON run prints with
 # msg_level >= 1 and timers_level > 0, not against one experiment.
+schema_version: 1
 name: icon
 description: "ICON atmosphere/ocean model: progress, timer report, coupling"
 priority: 10

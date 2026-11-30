@@ -3,6 +3,7 @@
 # diag.<job name>.<job id>/ next to the log and then ends the model step,
 # first with SIGABRT so that Python and the compiler runtime print tracebacks.
 # Independent of the model, so it is its own overlay like cray-mpich.
+schema_version: 1
 name: watchdog
 description: "Hang watchdog in the job script: timeouts, firing, tracebacks"
 priority: 30
