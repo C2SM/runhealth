@@ -44,6 +44,22 @@ Formatting is [black](https://black.readthedocs.io/) via `pre-commit`:
 pre-commit install
 ```
 
+## Releasing
+
+Every user-visible change is recorded under the next version in
+[`CHANGELOG.md`](https://github.com/C2SM/runhealth/blob/main/CHANGELOG.md).
+A release is a single pull request that
+
+1. sets `version` in `pyproject.toml` and `__version__` in
+   `src/runhealth/__init__.py`, and runs `uv lock`;
+2. dates the section of that version in `CHANGELOG.md`, as in
+   `## [1.0.0] - 2026-12-01`, and adds its comparison link at the bottom.
+
+Once it is merged, the [release workflow](https://github.com/C2SM/runhealth/blob/main/.github/workflows/release.yml)
+runs the tests, tags the version, creates the GitHub release with that
+section of the changelog as its notes, and publishes the package on PyPI. It
+stops before tagging if the changelog has no dated section for the version.
+
 ## Building this documentation
 
 The documentation is Sphinx with [MyST](https://myst-parser.readthedocs.io/)
