@@ -1,7 +1,26 @@
 # Install
 
-Only [uv](https://docs.astral.sh/uv/) is needed; it fetches a suitable Python
-itself.
+`runhealth` is published on [PyPI](https://pypi.org/project/runhealth/).
+With [uv](https://docs.astral.sh/uv/), which fetches a suitable Python itself,
+install it as a command line tool:
+
+```bash
+uv tool install runhealth
+runhealth --help
+```
+
+or with pip, into an environment with Python 3.11 or newer:
+
+```bash
+pip install runhealth
+```
+
+The optional features are installed as extras, for example
+`uv tool install 'runhealth[output,pdf]'`; they are described below.
+
+## From the repository
+
+To work on `runhealth` or to run the included examples, clone the repository:
 
 ```bash
 git clone https://github.com/C2SM/runhealth.git
@@ -27,7 +46,7 @@ uv sync
 Keep that variable exported for `uv run` as well.
 :::
 
-:::{dropdown} Installing with pip instead
+:::{dropdown} Installing the clone with pip instead
 :icon: package
 
 ```bash
@@ -39,11 +58,13 @@ Requirements: Python 3.11 or newer and `pyyaml`. The figures are drawn as SVG
 by `runhealth` itself, so no plotting library has to be installed.
 :::
 
+## Optional features
+
 PDF output requires one additional package, and only if `runhealth` is to write
 the PDF itself rather than the HTML being printed from a browser:
 
 ```bash
-uv sync --extra pdf
+uv tool install 'runhealth[pdf]'   # or, in a clone: uv sync --extra pdf
 ```
 
 See [Output formats](usage.md#output-formats).
@@ -52,7 +73,7 @@ Reading the model output requires `xarray` and `netCDF4`, likewise only when it
 is used:
 
 ```bash
-uv sync --extra output
+uv tool install 'runhealth[output]'   # or, in a clone: uv sync --extra output
 ```
 
 See [Diagnosing the model output](usage.md#diagnosing-the-model-output).

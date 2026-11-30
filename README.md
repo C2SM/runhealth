@@ -24,7 +24,7 @@ Any `host:/path` argument is accepted, provided that `ssh host` already works;
 `runhealth` first copies the matching logs with `rsync`.
 
 <p align="center">
-  <img src="docs/images/timeline.svg" alt="A run timeline: labeled phases from job setup, model init and coupling setup through the time loop to the timer report and cleanup, with a red silence bar above the coupling setup and evenly spaced output writes below the time loop" width="820">
+  <img src="https://raw.githubusercontent.com/C2SM/runhealth/main/docs/images/timeline.svg" alt="A run timeline: labeled phases from job setup, model init and coupling setup through the time loop to the timer report and cleanup, with a red silence bar above the coupling setup and evenly spaced output writes below the time loop" width="820">
 </p>
 
 <p align="center"><em>A run in one figure: where the wall clock went, phase by
@@ -36,6 +36,16 @@ timestamps, SLURM records, silence and error signatures. Everything specific to
 a code is defined in a **YAML profile**, so support for an additional model
 requires a few regular expressions rather than Python code. Profiles for ICON
 and Cray MPICH are included.
+
+## Install
+
+```bash
+uv tool install runhealth      # or: pip install runhealth
+```
+
+Add the `output` extra, `runhealth[output]`, to diagnose NetCDF model output
+and the `pdf` extra to write PDF reports. See
+[Install](https://c2sm.github.io/runhealth/install.html) for details.
 
 ## Quick start
 
@@ -89,7 +99,7 @@ The full documentation is published at **<https://c2sm.github.io/runhealth/>**:
 - [Command line reference](https://c2sm.github.io/runhealth/cli.html)
 - [Development](https://c2sm.github.io/runhealth/development.html)
 
-The sources are Markdown files under [`docs/`](docs/) and can be built locally
+The sources are Markdown files under [`docs/`](https://github.com/C2SM/runhealth/tree/main/docs) and can be built locally
 with
 
 ```bash
@@ -98,4 +108,4 @@ uv run --group docs sphinx-build -b html docs docs/_build/html
 
 ## License
 
-BSD 3-Clause. See [LICENSE](LICENSE).
+BSD 3-Clause. See [LICENSE](https://github.com/C2SM/runhealth/blob/main/LICENSE).
