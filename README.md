@@ -1,5 +1,11 @@
 # runhealth
 
+[![PyPI](https://img.shields.io/pypi/v/runhealth)](https://pypi.org/project/runhealth/)
+[![Python](https://img.shields.io/pypi/pyversions/runhealth)](https://pypi.org/project/runhealth/)
+[![Tests](https://github.com/C2SM/runhealth/actions/workflows/tests.yml/badge.svg)](https://github.com/C2SM/runhealth/actions/workflows/tests.yml)
+[![Docs](https://github.com/C2SM/runhealth/actions/workflows/docs.yml/badge.svg)](https://c2sm.github.io/runhealth/)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](https://github.com/C2SM/runhealth/blob/main/LICENSE)
+
 **Analyze a directory of HPC batch job logs and obtain a report on the
 outcome and the performance of each run.**
 
@@ -58,7 +64,7 @@ uv sync
 uv run runhealth examples/ --glob '*.log' -o /tmp/demo --open
 ```
 
-```
+```text
 runhealth: scanning examples/
 runhealth: 2 log(s) to read, 0.2 MB in total
 runhealth: parsed 2 log(s) in 0.2s
@@ -99,8 +105,9 @@ The full documentation is published at **<https://c2sm.github.io/runhealth/>**:
 - [Command line reference](https://c2sm.github.io/runhealth/cli.html)
 - [Development](https://c2sm.github.io/runhealth/development.html)
 
-The sources are Markdown files under [`docs/`](https://github.com/C2SM/runhealth/tree/main/docs) and can be built locally
-with
+The sources are Markdown files under
+[`docs/`](https://github.com/C2SM/runhealth/tree/main/docs) and can be built
+locally with
 
 ```bash
 uv run --group docs sphinx-build -b html docs docs/_build/html
