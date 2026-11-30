@@ -6,7 +6,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 from 1.0.0 on. The [stability promise](https://c2sm.github.io/runhealth/stability.html)
 states which interfaces a minor or patch release keeps compatible.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-11-30
 
 The first stable release. The command line options, the profile format and
 `summary.json` are now public interfaces that change only with a new major
@@ -17,7 +17,8 @@ version, or with a deprecation period.
 - The YAML profile format is versioned with an optional `schema_version` key
   (currently 1) and validated on load: an unknown key, a value of the wrong
   type or a regular expression that does not compile is reported with the file
-  name and the key, instead of being ignored.
+  name and the key, instead of being ignored, and `runhealth` exits with
+  code 2.
 - A documented stability promise covering the command line, the profile format
   and `summary.json`, but not the HTML layout or the figure styling.
 - The package is published on [PyPI](https://pypi.org/project/runhealth/) and
