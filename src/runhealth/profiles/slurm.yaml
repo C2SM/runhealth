@@ -1,6 +1,7 @@
 # Generic SLURM batch job. Always applied, so even a log from a code
 # runhealth knows nothing about still yields job metadata, silence
 # detection and a collapsed list of error signatures.
+schema_version: 1
 name: slurm
 description: SLURM batch job metadata, step failures and cancellations.
 priority: 0

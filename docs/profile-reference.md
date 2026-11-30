@@ -9,6 +9,30 @@ The file name is irrelevant; the `name:` field identifies the profile. The
 bundled profiles in `src/runhealth/profiles/` are worth reading as worked
 examples: `slurm.yaml`, `icon.yaml`, `cray-mpich.yaml`.
 
+## Schema version and validation
+
+```yaml
+schema_version: 1
+```
+
+The version of the profile format the file is written for. It is optional and
+defaults to 1, the only version so far; the bundled profiles state it
+explicitly. A file declaring a version newer than the installed `runhealth`
+supports is rejected with a request to upgrade `runhealth`.
+
+Every profile is validated when it is loaded. An unknown key, a value of the
+wrong type, a value outside its allowed set (such as `cast: integer`), a
+regular expression that does not compile, or a rule without its pattern stops
+`runhealth` with an error that names the file and the key:
+
+```text
+runhealth: mymodel.yaml: fields.version.contian: unknown key; expected one of
+re, contains, ignorecase, preamble, group, cast, keep
+```
+
+A typing error therefore never disables a rule silently. Which parts of the
+format are stable across releases is described in [Stability](stability.md).
+
 ## Composition
 
 Several profiles can apply to one log. Each contributes its own rules and
@@ -24,6 +48,7 @@ are unrelated to the model running on it, which is why they are defined in
 ## Skeleton
 
 ```yaml
+schema_version: 1    # optional, see above
 name: mymodel
 description: "What this profile covers"
 priority: 10          # applied after lower numbers

@@ -870,8 +870,12 @@ def submit(args, argv: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.list_profiles:
+    try:  # validated once here, so the analysis never meets a broken profile
         profiles = profile.load_all([Path(d) for d in (args.profile_dir or [])])
+    except profile.ProfileError as exc:
+        log(f"runhealth: {exc}")
+        return 2
+    if args.list_profiles:
         for name, p in sorted(profiles.items()):
             flag = " (always applied)" if p.always else ""
             print(f"{name:<14} {p.description}{flag}")
